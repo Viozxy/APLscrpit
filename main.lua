@@ -4,6 +4,107 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Http = game:GetService("HttpService")
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+--// DENTINY APL KEY SYSTEM
+do
+	local validKeys = {
+		["V7K9M2Q4XP"] = true,
+		["A8N3W6R5TZ"] = true,
+		["P4X9C2L7BK"] = true,
+		["H6D2Y8F3MW"] = true,
+		["Q9J5T1V7NA"] = true,
+		["R3B8K4Z6UP"] = true,
+		["M2W7P9C5DX"] = true,
+		["T5F1N8Q3LA"] = true,
+		["Z6K4R2H9VC"] = true,
+		["B9Y3M7X5JE"] = true
+	}
+	local KEYFILE = "Dentiny_Key.txt"
+	local authorized = false
+
+	pcall(function()
+		local saved = readfile(KEYFILE):gsub("%s+", ""):upper()
+		if validKeys[saved] then authorized = true end
+	end)
+
+	if not authorized then
+		local keyGui = Instance.new("ScreenGui")
+		keyGui.Name = "DentinyKeySystem"
+		keyGui.ResetOnSpawn = false
+		keyGui.DisplayOrder = 10000
+		keyGui.Parent = pg
+
+		local frame = Instance.new("Frame")
+		frame.Size = UDim2.fromOffset(280, 170)
+		frame.Position = UDim2.new(0.5, -140, 0.5, -85)
+		frame.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+		frame.Parent = keyGui
+		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
+
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.new(1, 0, 0, 40)
+		title.BackgroundTransparency = 1
+		title.Text = "DENTINY APL - KEY SYSTEM"
+		title.TextColor3 = Color3.new(1, 1, 1)
+		title.Font = Enum.Font.GothamBold
+		title.TextSize = 15
+		title.Parent = frame
+
+		local input = Instance.new("TextBox")
+		input.Size = UDim2.new(1, -30, 0, 38)
+		input.Position = UDim2.new(0, 15, 0, 52)
+		input.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+		input.TextColor3 = Color3.new(1, 1, 1)
+		input.PlaceholderText = "กรอก Key ของคุณ"
+		input.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
+		input.Font = Enum.Font.Gotham
+		input.TextSize = 13
+		input.ClearTextOnFocus = false
+		input.Parent = frame
+		Instance.new("UICorner", input).CornerRadius = UDim.new(0, 7)
+
+		local verify = Instance.new("TextButton")
+		verify.Size = UDim2.new(1, -30, 0, 35)
+		verify.Position = UDim2.new(0, 15, 0, 100)
+		verify.BackgroundColor3 = Color3.fromRGB(40, 140, 80)
+		verify.Text = "VERIFY KEY"
+		verify.TextColor3 = Color3.new(1, 1, 1)
+		verify.Font = Enum.Font.GothamBold
+		verify.TextSize = 13
+		verify.Parent = frame
+		Instance.new("UICorner", verify).CornerRadius = UDim.new(0, 7)
+
+		local message = Instance.new("TextLabel")
+		message.Size = UDim2.new(1, -20, 0, 22)
+		message.Position = UDim2.new(0, 10, 1, -25)
+		message.BackgroundTransparency = 1
+		message.Text = "กรุณากรอก Key"
+		message.TextColor3 = Color3.fromRGB(180, 180, 180)
+		message.Font = Enum.Font.Gotham
+		message.TextSize = 11
+		message.Parent = frame
+
+		verify.Activated:Connect(function()
+			local key = input.Text:gsub("%s+", ""):upper()
+			if validKeys[key] then
+				authorized = true
+				pcall(function() writefile(KEYFILE, key) end)
+				message.Text = "KEY ACCEPTED!"
+				message.TextColor3 = Color3.fromRGB(80, 220, 120)
+			else
+				message.Text = "INVALID KEY - ลองอีกครั้ง"
+				message.TextColor3 = Color3.fromRGB(255, 80, 80)
+				input.Text = ""
+			end
+		end)
+
+		repeat task.wait() until authorized
+		task.wait(0.5)
+		keyGui:Destroy()
+	end
+end
+
+--// MAIN SCRIPT STARTS BELOW
 local Remotes = RS:WaitForChild("Remotes")
 local Roll = Remotes:WaitForChild("Roll")
 local Rush = Remotes:WaitForChild("Rush")
@@ -243,6 +344,8 @@ end)
 
 paintModes()
 startBanner(state.banner)
+
+-- Discord Webhook
 local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
 local RARE = {mythic = true, secret = true} -- เพิ่มระดับอื่นได้ (ตัวพิมพ์เล็ก)
 
