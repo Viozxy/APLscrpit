@@ -1,6 +1,8 @@
 --// VIOZXY HUB | Key + Menu + Auto
 if not game:IsLoaded() then game.Loaded:Wait() end
 
+local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
+
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Http = game:GetService("HttpService")
@@ -110,10 +112,11 @@ end
 
 --================ MENU ================
 local OFF, ON = Theme.Panel, Theme.Accent
+local RED, GREEN = Color3.fromRGB(200, 45, 60), Color3.fromRGB(35, 140, 85)
 local gui = screen("ViozxyHub")
 
 local main = make("Frame", gui, {
-	Size = UDim2.fromOffset(240, 250), Position = UDim2.new(0, 20, 0.15, 0),
+	Size = UDim2.fromOffset(330, 230), Position = UDim2.new(0, 20, 0.15, 0),
 	BackgroundColor3 = Theme.Main
 })
 local title = make("TextLabel", main, {
@@ -125,7 +128,7 @@ draggable(title, main)
 
 local function button(parent, text, y)
 	return make("TextButton", parent, {
-		Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, y),
+		Size = UDim2.new(1, -16, 0, 36), Position = UDim2.new(0, 8, 0, y),
 		BackgroundColor3 = OFF, TextColor3 = Theme.Text,
 		Font = Enum.Font.GothamBold, TextSize = 13, Text = text
 	})
@@ -136,19 +139,51 @@ local function paint(btn, name, on)
 	btn.BackgroundColor3 = on and ON or OFF
 end
 
-local minBtn = button(main, "—", 5)
-minBtn.Size = UDim2.fromOffset(30, 30)
-minBtn.Position = UDim2.new(1, -36, 0, 5)
+local pages, tabs = {}, {}
 
-local eventBtn = button(main, "ตู้อีเว้นท์ : OFF", 48)
-local normalBtn = button(main, "ตู้ธรรมดา : OFF", 88)
-local rushBtn = button(main, "Boss Rush : OFF", 128)
-local raidBtn = button(main, "Krampus : OFF", 168)
+local function openTab(name)
+	for n, page in pairs(pages) do
+		page.Visible = n == name
+		tabs[n].button.BackgroundColor3 = n == name and tabs[n].color or OFF
+	end
+end
+
+local function addTab(name, text, header, color, y)
+	local tab = button(main, text, y)
+	tab.Size = UDim2.fromOffset(100, 36)
+	tab.TextSize = 12
+	local page = make("Frame", main, {
+		Size = UDim2.fromOffset(222, 150), Position = UDim2.fromOffset(108, 46),
+		BackgroundTransparency = 1, Visible = false
+	})
+	make("TextLabel", page, {
+		Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 0),
+		BackgroundColor3 = color, Text = header, TextColor3 = Theme.Text,
+		Font = Enum.Font.GothamBold, TextSize = 12
+	})
+	pages[name], tabs[name] = page, {button = tab, color = color}
+	tab.Activated:Connect(function() openTab(name) end)
+	return page
+end
+
+local xmas = addTab("xmas", "🎄 Christmas", "🎅 Merry Christmas", RED, 46)
+local boss = addTab("boss", "⚔️ Boss", "⚔️ Boss", Theme.Accent, 88)
+local summon = addTab("summon", "🎁 Summon", "🎁 Summon", GREEN, 130)
+
+local raidBtn = button(xmas, "Krampus : OFF", 36)
+local rushBtn = button(boss, "Boss Rush : OFF", 36)
+local eventBtn = button(summon, "ตู้อีเว้นท์ : OFF", 36)
+local normalBtn = button(summon, "ตู้ธรรมดา : OFF", 80)
+
 local status = make("TextLabel", main, {
-	Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, 208),
+	Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 1, -32),
 	BackgroundTransparency = 1, TextColor3 = Theme.Muted,
 	Font = Enum.Font.Gotham, TextSize = 12, Text = "พร้อมใช้งาน"
 })
+
+local minBtn = button(main, "—", 5)
+minBtn.Size = UDim2.fromOffset(30, 30)
+minBtn.Position = UDim2.new(1, -36, 0, 5)
 
 local openBtn = button(gui, "เปิด", 0)
 openBtn.Size = UDim2.fromOffset(60, 34)
@@ -156,6 +191,8 @@ openBtn.Position = UDim2.new(0, 20, 0.15, 0)
 openBtn.Visible = false
 minBtn.Activated:Connect(function() main.Visible, openBtn.Visible = false, true end)
 openBtn.Activated:Connect(function() main.Visible, openBtn.Visible = true, false end)
+
+openTab("xmas")
 
 --================ AUTO ================
 local Remotes = RS:WaitForChild("Remotes")
@@ -222,14 +259,35 @@ end)
 local rushUntil = 0
 local lastContinue, lastRaid, lastStart = 0, -math.huge, -math.huge
 
+--================ WEBHOOK ================
+local req = request or http_request or (syn and syn.request)
+local function notify(text)
+	if not req or not WEBHOOK:find("^https://") then return end
+	task.spawn(function()
+		pcall(req, {
+			Url = WEBHOOK, Method = "POST",
+			Headers = {["Content-Type"] = "application/json"},
+			Body = Http:JSONEncode({content = text:sub(1, 1900)})
+		})
+	end)
+end
+
 local function send(remote, ...)
 	local ok, res = pcall(remote.InvokeServer, remote, ...)
+	local success = false
 	if ok and type(res) == "table" then
 		print("[Auto]", remote.Name, ..., res.ok, res.msg)
-		return res.ok == true
+		success = res.ok == true
+	else
+		print("[Auto]", remote.Name, ..., ok, res)
 	end
-	print("[Auto]", remote.Name, ..., ok, res)
-	return false
+	local action = ...
+	if remote == Rush and action == "start" and success then
+		notify("⚔️ เข้า Boss Rush แล้ว")
+	elseif remote == Rush and action == "quit" then
+		notify("🏁 ออกจาก Boss Rush แล้ว")
+	end
+	return success
 end
 
 local function shown(o)
@@ -327,37 +385,8 @@ task.spawn(function()
 	end
 end)
 
-paintModes()
-startBanner(state.banner)
-
---================ WEBHOOK ================
-local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
+--================ RARE PULLS ================
 local RARE = {mythic = true, secret = true}
-
-local req = request or http_request or (syn and syn.request)
-local function notify(text)
-	if not req or not WEBHOOK:find("^https://") then return end
-	task.spawn(function()
-		pcall(req, {
-			Url = WEBHOOK, Method = "POST",
-			Headers = {["Content-Type"] = "application/json"},
-			Body = Http:JSONEncode({content = text:sub(1, 1900)})
-		})
-	end)
-end
-
-local oldSend = send
-send = function(remote, ...)
-	local ok = oldSend(remote, ...)
-	local action = ...
-	if remote == Rush and action == "start" and ok then
-		notify("⚔️ เข้า Boss Rush แล้ว")
-	elseif remote == Rush and action == "quit" then
-		notify("🏁 ออกจาก Boss Rush แล้ว")
-	end
-	return ok
-end
-
 local pulls, printed = {}, false
 
 local function scan(t, depth)
@@ -396,4 +425,6 @@ task.spawn(function()
 	end
 end)
 
+paintModes()
+startBanner(state.banner)
 notify("✅ Viozxy Hub เริ่มทำงาน")
