@@ -1,110 +1,163 @@
+--// VIOZXY HUB | Key + Menu + Auto
 if not game:IsLoaded() then game.Loaded:Wait() end
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Http = game:GetService("HttpService")
+local UIS = game:GetService("UserInputService")
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
 
---// DENTINY APL KEY SYSTEM
-do
-	local validKeys = {
-		["V7K9M2Q4XP"] = true,
-		["A8N3W6R5TZ"] = true,
-		["P4X9C2L7BK"] = true,
-		["H6D2Y8F3MW"] = true,
-		["Q9J5T1V7NA"] = true,
-		["R3B8K4Z6UP"] = true,
-		["M2W7P9C5DX"] = true,
-		["T5F1N8Q3LA"] = true,
-		["Z6K4R2H9VC"] = true,
-		["B9Y3M7X5JE"] = true
-	}
-	local KEYFILE = "Dentiny_Key.txt"
-	local authorized = false
+local Theme = {
+	Main = Color3.fromRGB(12, 9, 22),
+	Panel = Color3.fromRGB(25, 17, 42),
+	Accent = Color3.fromRGB(155, 55, 255),
+	Text = Color3.fromRGB(245, 240, 255),
+	Muted = Color3.fromRGB(155, 140, 180),
+}
 
-	pcall(function()
-		local saved = readfile(KEYFILE):gsub("%s+", ""):upper()
-		if validKeys[saved] then authorized = true end
-	end)
-
-	if not authorized then
-		local keyGui = Instance.new("ScreenGui")
-		keyGui.Name = "DentinyKeySystem"
-		keyGui.ResetOnSpawn = false
-		keyGui.DisplayOrder = 10000
-		keyGui.Parent = pg
-
-		local frame = Instance.new("Frame")
-		frame.Size = UDim2.fromOffset(280, 170)
-		frame.Position = UDim2.new(0.5, -140, 0.5, -85)
-		frame.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-		frame.Parent = keyGui
-		Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
-
-		local title = Instance.new("TextLabel")
-		title.Size = UDim2.new(1, 0, 0, 40)
-		title.BackgroundTransparency = 1
-		title.Text = "DENTINY APL - KEY SYSTEM"
-		title.TextColor3 = Color3.new(1, 1, 1)
-		title.Font = Enum.Font.GothamBold
-		title.TextSize = 15
-		title.Parent = frame
-
-		local input = Instance.new("TextBox")
-		input.Size = UDim2.new(1, -30, 0, 38)
-		input.Position = UDim2.new(0, 15, 0, 52)
-		input.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
-		input.TextColor3 = Color3.new(1, 1, 1)
-		input.PlaceholderText = "กรอก Key ของคุณ"
-		input.PlaceholderColor3 = Color3.fromRGB(160, 160, 160)
-		input.Font = Enum.Font.Gotham
-		input.TextSize = 13
-		input.ClearTextOnFocus = false
-		input.Parent = frame
-		Instance.new("UICorner", input).CornerRadius = UDim.new(0, 7)
-
-		local verify = Instance.new("TextButton")
-		verify.Size = UDim2.new(1, -30, 0, 35)
-		verify.Position = UDim2.new(0, 15, 0, 100)
-		verify.BackgroundColor3 = Color3.fromRGB(40, 140, 80)
-		verify.Text = "VERIFY KEY"
-		verify.TextColor3 = Color3.new(1, 1, 1)
-		verify.Font = Enum.Font.GothamBold
-		verify.TextSize = 13
-		verify.Parent = frame
-		Instance.new("UICorner", verify).CornerRadius = UDim.new(0, 7)
-
-		local message = Instance.new("TextLabel")
-		message.Size = UDim2.new(1, -20, 0, 22)
-		message.Position = UDim2.new(0, 10, 1, -25)
-		message.BackgroundTransparency = 1
-		message.Text = "กรุณากรอก Key"
-		message.TextColor3 = Color3.fromRGB(180, 180, 180)
-		message.Font = Enum.Font.Gotham
-		message.TextSize = 11
-		message.Parent = frame
-
-		verify.Activated:Connect(function()
-			local key = input.Text:gsub("%s+", ""):upper()
-			if validKeys[key] then
-				authorized = true
-				pcall(function() writefile(KEYFILE, key) end)
-				message.Text = "KEY ACCEPTED!"
-				message.TextColor3 = Color3.fromRGB(80, 220, 120)
-			else
-				message.Text = "INVALID KEY - ลองอีกครั้ง"
-				message.TextColor3 = Color3.fromRGB(255, 80, 80)
-				input.Text = ""
-			end
-		end)
-
-		repeat task.wait() until authorized
-		task.wait(0.5)
-		keyGui:Destroy()
-	end
+for _, name in ipairs({"ViozxyKey", "ViozxyHub", "DentinySummon"}) do
+	local o = pg:FindFirstChild(name)
+	if o then o:Destroy() end
 end
 
---// MAIN SCRIPT STARTS BELOW
+local function make(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do o[k] = v end
+	Instance.new("UICorner", o).CornerRadius = UDim.new(0, 9)
+	o.Parent = parent
+	return o
+end
+
+local function screen(name)
+	local g = Instance.new("ScreenGui")
+	g.Name, g.ResetOnSpawn, g.DisplayOrder = name, false, 999
+	g.Parent = pg
+	return g
+end
+
+local function draggable(handle, frame)
+	local active, start, pos
+	handle.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.Touch
+		or i.UserInputType == Enum.UserInputType.MouseButton1 then
+			active, start, pos = i, i.Position, frame.Position
+		end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if active and (i == active or i.UserInputType == Enum.UserInputType.MouseMovement) then
+			local d = i.Position - start
+			frame.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X, pos.Y.Scale, pos.Y.Offset + d.Y)
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if i == active then active = nil end
+	end)
+end
+
+--================ KEY SYSTEM ================
+local KEY, KEYFILE = "VIOZXY2026", "Viozxy_Key.txt"
+local ok, saved = pcall(function() return readfile(KEYFILE) end)
+
+if not (ok and saved == KEY) then
+	local keyGui = screen("ViozxyKey")
+	local box = make("Frame", keyGui, {
+		Size = UDim2.fromOffset(300, 190), Position = UDim2.new(0.5, -150, 0.5, -95),
+		BackgroundColor3 = Theme.Main
+	})
+	local head = make("TextLabel", box, {
+		Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.Panel,
+		Text = "♛ VIOZXY HUB", TextColor3 = Theme.Text,
+		Font = Enum.Font.GothamBlack, TextSize = 18
+	})
+	draggable(head, box)
+	local x = make("TextButton", box, {
+		Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -37, 0, 7),
+		BackgroundColor3 = Color3.fromRGB(90, 25, 55), Text = "×",
+		TextColor3 = Theme.Text, TextSize = 20
+	})
+	local input = make("TextBox", box, {
+		Size = UDim2.new(1, -30, 0, 40), Position = UDim2.fromOffset(15, 58),
+		BackgroundColor3 = Theme.Panel, Text = "", PlaceholderText = "กรอก Key ของคุณ",
+		TextColor3 = Theme.Text, TextSize = 14, ClearTextOnFocus = false
+	})
+	local verify = make("TextButton", box, {
+		Size = UDim2.new(1, -30, 0, 38), Position = UDim2.fromOffset(15, 108),
+		BackgroundColor3 = Theme.Accent, Text = "VERIFY KEY",
+		TextColor3 = Theme.Text, Font = Enum.Font.GothamBold, TextSize = 14
+	})
+	local msg = make("TextLabel", box, {
+		Size = UDim2.new(1, -30, 0, 24), Position = UDim2.fromOffset(15, 156),
+		BackgroundTransparency = 1, Text = "รอใส่คีย์...",
+		TextColor3 = Theme.Muted, TextSize = 12
+	})
+
+	local passed = false
+	x.Activated:Connect(function() keyGui:Destroy() end)
+	verify.Activated:Connect(function()
+		if input.Text:gsub("%s+", ""):upper() == KEY then
+			passed = true
+			pcall(function() writefile(KEYFILE, KEY) end)
+		else
+			input.Text = ""
+			msg.Text = "คีย์ไม่ถูกต้อง"
+		end
+	end)
+
+	repeat task.wait(0.2) until passed or not keyGui.Parent
+	if not passed then return end
+	keyGui:Destroy()
+end
+
+--================ MENU ================
+local OFF, ON = Theme.Panel, Theme.Accent
+local gui = screen("ViozxyHub")
+
+local main = make("Frame", gui, {
+	Size = UDim2.fromOffset(240, 250), Position = UDim2.new(0, 20, 0.15, 0),
+	BackgroundColor3 = Theme.Main
+})
+local title = make("TextLabel", main, {
+	Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Panel,
+	Text = "✦ VIOZXY HUB", TextColor3 = Theme.Text,
+	Font = Enum.Font.GothamBold, TextSize = 15
+})
+draggable(title, main)
+
+local function button(parent, text, y)
+	return make("TextButton", parent, {
+		Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, y),
+		BackgroundColor3 = OFF, TextColor3 = Theme.Text,
+		Font = Enum.Font.GothamBold, TextSize = 13, Text = text
+	})
+end
+
+local function paint(btn, name, on)
+	btn.Text = name .. (on and " : ON" or " : OFF")
+	btn.BackgroundColor3 = on and ON or OFF
+end
+
+local minBtn = button(main, "—", 5)
+minBtn.Size = UDim2.fromOffset(30, 30)
+minBtn.Position = UDim2.new(1, -36, 0, 5)
+
+local eventBtn = button(main, "ตู้อีเว้นท์ : OFF", 48)
+local normalBtn = button(main, "ตู้ธรรมดา : OFF", 88)
+local rushBtn = button(main, "Boss Rush : OFF", 128)
+local raidBtn = button(main, "Krampus : OFF", 168)
+local status = make("TextLabel", main, {
+	Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, 208),
+	BackgroundTransparency = 1, TextColor3 = Theme.Muted,
+	Font = Enum.Font.Gotham, TextSize = 12, Text = "พร้อมใช้งาน"
+})
+
+local openBtn = button(gui, "เปิด", 0)
+openBtn.Size = UDim2.fromOffset(60, 34)
+openBtn.Position = UDim2.new(0, 20, 0.15, 0)
+openBtn.Visible = false
+minBtn.Activated:Connect(function() main.Visible, openBtn.Visible = false, true end)
+openBtn.Activated:Connect(function() main.Visible, openBtn.Visible = true, false end)
+
+--================ AUTO ================
 local Remotes = RS:WaitForChild("Remotes")
 local Roll = Remotes:WaitForChild("Roll")
 local Rush = Remotes:WaitForChild("Rush")
@@ -112,7 +165,7 @@ local Raid = Remotes:WaitForChild("Raid")
 
 local RUSH_ARGS = {"start", "bijuu"}
 local DELAY = 0.05
-local RUSH_TIME = 10 * 60  -- ถ้าตีครบ 10 ตัวนานกว่านี้ ให้เพิ่ม
+local RUSH_TIME = 10 * 60
 local COOLDOWN = 60 * 60 + 10
 local RECHECK = 5 * 60
 local RAID_EVERY = 30
@@ -126,70 +179,6 @@ local function save()
 	pcall(function() writefile(FILE, Http:JSONEncode(state)) end)
 end
 
-local old = pg:FindFirstChild("DentinySummon")
-if old then old:Destroy() end
-
-local gui = Instance.new("ScreenGui")
-gui.Name = "DentinySummon"
-gui.ResetOnSpawn = false
-gui.DisplayOrder = 999
-gui.Parent = pg
-
-local OFF, ON = Color3.fromRGB(45, 45, 55), Color3.fromRGB(40, 140, 80)
-
-local function make(class, parent, props)
-	local o = Instance.new(class)
-	for k, v in pairs(props) do o[k] = v end
-	Instance.new("UICorner", o).CornerRadius = UDim.new(0, 8)
-	o.Parent = parent
-	return o
-end
-
-local function button(parent, text, y)
-	return make("TextButton", parent, {
-		Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 0, y),
-		BackgroundColor3 = OFF, TextColor3 = Color3.new(1, 1, 1),
-		Font = Enum.Font.GothamBold, TextSize = 13, Text = text
-	})
-end
-
-local function paint(btn, name, on)
-	btn.Text = name .. (on and " : ON" or " : OFF")
-	btn.BackgroundColor3 = on and ON or OFF
-end
-
-local main = make("Frame", gui, {
-	Size = UDim2.fromOffset(220, 238), Position = UDim2.new(0, 20, 0.15, 0),
-	BackgroundColor3 = Color3.fromRGB(22, 22, 28), Active = true, Draggable = true
-})
-make("TextLabel", main, {
-	Size = UDim2.new(1, -44, 0, 30), Position = UDim2.new(0, 8, 0, 4),
-	BackgroundTransparency = 1, TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamBold, TextSize = 14, Text = "Dentiny APL"
-})
-
-local minBtn = button(main, "-", 5)
-minBtn.Size = UDim2.fromOffset(30, 28)
-minBtn.Position = UDim2.new(1, -36, 0, 5)
-
-local eventBtn = button(main, "ตู้อีเว้นท์ : OFF", 40)
-local normalBtn = button(main, "ตู้ธรรมดา : OFF", 80)
-local rushBtn = button(main, "Boss Rush : OFF", 120)
-local raidBtn = button(main, "Krampus : OFF", 160)
-local status = make("TextLabel", main, {
-	Size = UDim2.new(1, -16, 0, 30), Position = UDim2.new(0, 8, 0, 200),
-	BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(180, 180, 180),
-	Font = Enum.Font.Gotham, TextSize = 12, Text = "พร้อมใช้งาน"
-})
-
-local openBtn = button(gui, "เปิด", 0)
-openBtn.Size = UDim2.fromOffset(60, 34)
-openBtn.Position = UDim2.new(0, 20, 0.15, 0)
-openBtn.Visible = false
-minBtn.Activated:Connect(function() main.Visible, openBtn.Visible = false, true end)
-openBtn.Activated:Connect(function() main.Visible, openBtn.Visible = true, false end)
-
--- Auto Summon
 local banners = {
 	event = {btn = eventBtn, name = "ตู้อีเว้นท์", call = function()
 		return Roll:InvokeServer(50, "queenshounds", nil, nil, "normal")
@@ -230,7 +219,6 @@ normalBtn.Activated:Connect(function()
 	startBanner(state.banner == "normal" and "" or "normal")
 end)
 
--- Boss Rush / Krampus
 local rushUntil = 0
 local lastContinue, lastRaid, lastStart = 0, -math.huge, -math.huge
 
@@ -280,9 +268,7 @@ end
 
 rushBtn.Activated:Connect(function()
 	state.rush = not state.rush
-	if not state.rush then
-		state.nextRush = 0
-	end
+	if not state.rush then state.nextRush = 0 end
 	paintModes()
 	save()
 end)
@@ -296,7 +282,6 @@ end)
 
 task.spawn(function()
 	while gui.Parent do
-		-- หมดเวลา หรือปิดปุ่มระหว่างอยู่ใน Boss Rush
 		if rushUntil > 0 and (os.clock() >= rushUntil or not state.rush) then
 			leaveRush()
 		end
@@ -345,9 +330,9 @@ end)
 paintModes()
 startBanner(state.banner)
 
--- Discord Webhook
+--================ WEBHOOK ================
 local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
-local RARE = {mythic = true, secret = true} -- เพิ่มระดับอื่นได้ (ตัวพิมพ์เล็ก)
+local RARE = {mythic = true, secret = true}
 
 local req = request or http_request or (syn and syn.request)
 local function notify(text)
@@ -361,7 +346,6 @@ local function notify(text)
 	end)
 end
 
--- แจ้งเข้า/ออก Boss Rush
 local oldSend = send
 send = function(remote, ...)
 	local ok = oldSend(remote, ...)
@@ -374,7 +358,6 @@ send = function(remote, ...)
 	return ok
 end
 
--- แจ้งตัวหายากจากการสุ่ม
 local pulls, printed = {}, false
 
 local function scan(t, depth)
@@ -413,4 +396,4 @@ task.spawn(function()
 	end
 end)
 
-notify("✅ Dentiny APL เริ่มทำงาน")
+notify("✅ Viozxy Hub เริ่มทำงาน")
