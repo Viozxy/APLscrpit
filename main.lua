@@ -424,57 +424,7 @@ task.spawn(function()
 		end
 	end
 end)
---================ HIDE GAME UI ================
-local StarterGui = game:GetService("StarterGui")
-local hiding = false
-local core = {}
 
-local hideBtn = button(main, "ซ่อน UI", 5)
-hideBtn.Size = UDim2.fromOffset(70, 30)
-hideBtn.Position = UDim2.fromOffset(5, 5)
-hideBtn.TextSize = 11
-
-local function hideAll()
-	for _, o in ipairs(pg:GetChildren()) do
-		-- เว้นเมนูของเรา และปุ่มเดินบนมือถือ
-		if o:IsA("ScreenGui") and o ~= gui and o.Name ~= "TouchGui" and o.Enabled then
-			hidden[o] = true
-			o.Enabled = false
-		end
-	end
-end
-
-hideBtn.Activated:Connect(function()
-	hiding = not hiding
-	hideBtn.Text = hiding and "แสดง UI" or "ซ่อน UI"
-	hideBtn.BackgroundColor3 = hiding and ON or OFF
-
-	for _, name in ipairs({"Chat", "PlayerList", "Backpack", "Health", "EmotesMenu"}) do
-		pcall(function()
-			local kind = Enum.CoreGuiType[name]
-			if hiding then
-				core[kind] = StarterGui:GetCoreGuiEnabled(kind)
-				StarterGui:SetCoreGuiEnabled(kind, false)
-			elseif core[kind] then
-				StarterGui:SetCoreGuiEnabled(kind, true)
-			end
-		end)
-	end
-
-	if hiding then
-		task.spawn(function()
-			while hiding and gui.Parent do
-				hideAll()
-				task.wait(1)
-			end
-		end)
-	else
-		for o in pairs(hidden) do
-			if o.Parent then o.Enabled = true end
-		end
-		table.clear(hidden)
-	end
-end)
 paintModes()
 startBanner(state.banner)
 notify("✅ Viozxy Hub เริ่มทำงาน")
