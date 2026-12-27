@@ -1,146 +1,9 @@
---// VIOZXY HUB | Key + Menu + Auto
 if not game:IsLoaded() then game.Loaded:Wait() end
-
-local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local Http = game:GetService("HttpService")
-local UIS = game:GetService("UserInputService")
 local pg = Players.LocalPlayer:WaitForChild("PlayerGui")
-
-local Theme = {
-	Main = Color3.fromRGB(12, 9, 22),
-	Panel = Color3.fromRGB(25, 17, 42),
-	Accent = Color3.fromRGB(155, 55, 255),
-	Text = Color3.fromRGB(245, 240, 255),
-	Muted = Color3.fromRGB(155, 140, 180),
-}
-
-for _, name in ipairs({"ViozxyKey", "ViozxyHub", "DentinySummon"}) do
-	local o = pg:FindFirstChild(name)
-	if o then o:Destroy() end
-end
-
-local function make(class, parent, props)
-	local o = Instance.new(class)
-	for k, v in pairs(props) do o[k] = v end
-	Instance.new("UICorner", o).CornerRadius = UDim.new(0, 9)
-	o.Parent = parent
-	return o
-end
-
-local function screen(name)
-	local g = Instance.new("ScreenGui")
-	g.Name, g.ResetOnSpawn, g.DisplayOrder = name, false, 999
-	g.Parent = pg
-	return g
-end
-
-local function draggable(handle, frame)
-	local active, start, pos
-	handle.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.Touch
-		or i.UserInputType == Enum.UserInputType.MouseButton1 then
-			active, start, pos = i, i.Position, frame.Position
-		end
-	end)
-	UIS.InputChanged:Connect(function(i)
-		if active and (i == active or i.UserInputType == Enum.UserInputType.MouseMovement) then
-			local d = i.Position - start
-			frame.Position = UDim2.new(pos.X.Scale, pos.X.Offset + d.X, pos.Y.Scale, pos.Y.Offset + d.Y)
-		end
-	end)
-	UIS.InputEnded:Connect(function(i)
-		if i == active then active = nil end
-	end)
-end
-
---================ MENU ================
-local OFF, ON = Theme.Panel, Theme.Accent
-local RED, GREEN = Color3.fromRGB(200, 45, 60), Color3.fromRGB(35, 140, 85)
-local gui = screen("ViozxyHub")
-
-local main = make("Frame", gui, {
-	Size = UDim2.fromOffset(330, 230), Position = UDim2.new(0, 20, 0.15, 0),
-	BackgroundColor3 = Theme.Main
-})
-local title = make("TextLabel", main, {
-	Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = Theme.Panel,
-	Text = "✦ VIOZXY HUB", TextColor3 = Theme.Text,
-	Font = Enum.Font.GothamBold, TextSize = 15
-})
-draggable(title, main)
-
-local function button(parent, text, y)
-	return make("TextButton", parent, {
-		Size = UDim2.new(1, -16, 0, 36), Position = UDim2.new(0, 8, 0, y),
-		BackgroundColor3 = OFF, TextColor3 = Theme.Text,
-		Font = Enum.Font.GothamBold, TextSize = 13, Text = text
-	})
-end
-
-local function paint(btn, name, on)
-	btn.Text = name .. (on and " : ON" or " : OFF")
-	btn.BackgroundColor3 = on and ON or OFF
-end
-
-local pages, tabs = {}, {}
-
-local function openTab(name)
-	for n, page in pairs(pages) do
-		page.Visible = n == name
-		tabs[n].button.BackgroundColor3 = n == name and tabs[n].color or OFF
-	end
-end
-
-local function addTab(name, text, header, color, y)
-	local tab = button(main, text, y)
-	tab.Size = UDim2.fromOffset(100, 36)
-	tab.TextSize = 12
-	local page = make("Frame", main, {
-		Size = UDim2.fromOffset(222, 150), Position = UDim2.fromOffset(108, 46),
-		BackgroundTransparency = 1, Visible = false
-	})
-	make("TextLabel", page, {
-		Size = UDim2.new(1, -16, 0, 28), Position = UDim2.fromOffset(8, 0),
-		BackgroundColor3 = color, Text = header, TextColor3 = Theme.Text,
-		Font = Enum.Font.GothamBold, TextSize = 12
-	})
-	pages[name], tabs[name] = page, {button = tab, color = color}
-	tab.Activated:Connect(function() openTab(name) end)
-	return page
-end
-
-local xmas = addTab("xmas", "🎄 Christmas", "🎅 Merry Christmas", RED, 46)
-local boss = addTab("boss", "⚔️ Boss", "⚔️ Boss", Theme.Accent, 88)
-local summon = addTab("summon", "🎁 Summon", "🎁 Summon", GREEN, 130)
-
-local raidBtn = button(xmas, "Krampus : OFF", 36)
-local rushBtn = button(boss, "Boss Rush : OFF", 36)
-local eventBtn = button(summon, "ตู้อีเว้นท์ : OFF", 36)
-local normalBtn = button(summon, "ตู้ธรรมดา : OFF", 80)
-
-local status = make("TextLabel", main, {
-	Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 1, -32),
-	BackgroundTransparency = 1, TextColor3 = Theme.Muted,
-	Font = Enum.Font.Gotham, TextSize = 12, Text = "พร้อมใช้งาน"
-})
-
-local minBtn = button(main, "—", 5)
-minBtn.Size = UDim2.fromOffset(30, 30)
-minBtn.Position = UDim2.new(1, -36, 0, 5)
-
-local openBtn = button(gui, "เปิด", 0)
-openBtn.Size = UDim2.fromOffset(60, 34)
-openBtn.Position = UDim2.new(0, 20, 0.15, 0)
-openBtn.Visible = false
-minBtn.Activated:Connect(function() main.Visible, openBtn.Visible = false, true end)
-openBtn.Activated:Connect(function() main.Visible, openBtn.Visible = true, false end)
-
-openTab("xmas")
-
---================ AUTO ================
 local Remotes = RS:WaitForChild("Remotes")
 local Roll = Remotes:WaitForChild("Roll")
 local Rush = Remotes:WaitForChild("Rush")
@@ -148,7 +11,7 @@ local Raid = Remotes:WaitForChild("Raid")
 
 local RUSH_ARGS = {"start", "bijuu"}
 local DELAY = 0.05
-local RUSH_TIME = 10 * 60
+local RUSH_TIME = 10 * 60  -- ถ้าตีครบ 10 ตัวนานกว่านี้ ให้เพิ่ม
 local COOLDOWN = 60 * 60 + 10
 local RECHECK = 5 * 60
 local RAID_EVERY = 30
@@ -162,9 +25,152 @@ local function save()
 	pcall(function() writefile(FILE, Http:JSONEncode(state)) end)
 end
 
+local old = pg:FindFirstChild("DentinySummon")
+if old then old:Destroy() end
+
+local UIS = game:GetService("UserInputService")
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "DentinySummon"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = pg
+
+local T = {
+	Bg = Color3.fromRGB(10, 11, 15),
+	Panel = Color3.fromRGB(19, 21, 27),
+	Panel2 = Color3.fromRGB(29, 31, 39),
+	Red = Color3.fromRGB(255, 48, 62),
+	White = Color3.fromRGB(245, 246, 250),
+	Muted = Color3.fromRGB(145, 150, 162),
+}
+local OFF, ON = T.Panel2, T.Red
+
+local function make(class, parent, props)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do o[k] = v end
+	o.Parent = parent
+	return o
+end
+
+local function round(o, r)
+	make("UICorner", o, {CornerRadius = UDim.new(0, r or 8)})
+	return o
+end
+
+local function stroke(o, transparency)
+	make("UIStroke", o, {Color = T.Red, Thickness = 1, Transparency = transparency or 0.2})
+end
+
+local function button(parent, text, y)
+	local b = make("TextButton", parent, {
+		Size = UDim2.new(1, -24, 0, 38), Position = UDim2.new(0, 12, 0, y),
+		BackgroundColor3 = OFF, TextColor3 = T.White, AutoButtonColor = false,
+		Font = Enum.Font.GothamBold, TextSize = 13, Text = text
+	})
+	round(b, 10)
+	stroke(b, 0.7)
+	return b
+end
+
+local function paint(btn, name, on)
+	btn.Text = name .. (on and " : ON" or " : OFF")
+	btn.BackgroundColor3 = on and ON or OFF
+end
+
+local main = make("Frame", gui, {
+	Size = UDim2.fromOffset(260, 284), Position = UDim2.new(0, 20, 0.12, 0),
+	BackgroundColor3 = T.Bg, BorderSizePixel = 0
+})
+round(main, 14)
+stroke(main, 0.2)
+
+local uiScale = make("UIScale", main, {Scale = 1})
+pcall(function()
+	local v = workspace.CurrentCamera.ViewportSize
+	uiScale.Scale = math.min(1, (v.X - 24) / 260, (v.Y - 40) / 284)
+end)
+
+-- แถบบน
+local topbar = make("Frame", main, {
+	Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = T.Panel, BorderSizePixel = 0
+})
+round(topbar, 14)
+make("Frame", topbar, {
+	Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 1, -14),
+	BackgroundColor3 = T.Panel, BorderSizePixel = 0
+})
+make("Frame", topbar, {
+	Size = UDim2.fromOffset(4, 30), Position = UDim2.fromOffset(12, 10),
+	BackgroundColor3 = T.Red, BorderSizePixel = 0
+})
+make("TextLabel", topbar, {
+	Size = UDim2.fromOffset(140, 22), Position = UDim2.fromOffset(24, 5),
+	BackgroundTransparency = 1, Text = "DENTINY APL", TextColor3 = T.White,
+	Font = Enum.Font.GothamBlack, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left
+})
+make("TextLabel", topbar, {
+	Size = UDim2.fromOffset(150, 14), Position = UDim2.fromOffset(24, 28),
+	BackgroundTransparency = 1, Text = "ANIME PIXEL LEGENDS", TextColor3 = T.Muted,
+	Font = Enum.Font.GothamBold, TextSize = 9, TextXAlignment = Enum.TextXAlignment.Left
+})
+
+local minBtn = make("TextButton", topbar, {
+	Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -72, 0, 11),
+	BackgroundColor3 = T.Panel2, TextColor3 = T.White, AutoButtonColor = false,
+	Font = Enum.Font.GothamBold, TextSize = 16, Text = "—"
+})
+round(minBtn, 8)
+local closeBtn = make("TextButton", topbar, {
+	Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -38, 0, 11),
+	BackgroundColor3 = T.Red, TextColor3 = T.White, AutoButtonColor = false,
+	Font = Enum.Font.GothamBold, TextSize = 18, Text = "×"
+})
+round(closeBtn, 8)
+
+-- ลากที่แถบบน
+local dragging, dragStart, startPos
+topbar.InputBegan:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging, dragStart, startPos = true, i.Position, main.Position
+	end
+end)
+UIS.InputChanged:Connect(function(i)
+	if dragging and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseMovement) then
+		local d = (i.Position - dragStart) / uiScale.Scale
+		main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+	end
+end)
+UIS.InputEnded:Connect(function(i)
+	if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+local eventBtn = button(main, "ตู้อีเว้นท์ : OFF", 62)
+local normalBtn = button(main, "ตู้ธรรมดา : OFF", 108)
+local rushBtn = button(main, "Boss Rush : OFF", 154)
+local raidBtn = button(main, "Krampus : OFF", 200)
+local status = make("TextLabel", main, {
+	Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 248),
+	BackgroundTransparency = 1, TextColor3 = T.Muted,
+	Font = Enum.Font.Gotham, TextSize = 12, Text = "● พร้อมใช้งาน"
+})
+
+local openBtn = button(gui, "DENTINY", 0)
+openBtn.Size = UDim2.fromOffset(90, 34)
+openBtn.Position = UDim2.new(0, 20, 0.12, 0)
+openBtn.BackgroundColor3 = T.Red
+openBtn.Visible = false
+
+minBtn.Activated:Connect(function() main.Visible, openBtn.Visible = false, true end)
+openBtn.Activated:Connect(function() main.Visible, openBtn.Visible = true, false end)
+closeBtn.Activated:Connect(function() gui:Destroy() end) -- ปิด = หยุดสคริปต์ทั้งหมด
+
+-- Auto Summon
 local banners = {
 	event = {btn = eventBtn, name = "ตู้อีเว้นท์", call = function()
-		return Roll:InvokeServer(50, "masksandreapers", nil, nil, "normal")
+		return Roll:InvokeServer(50, "queenshounds", nil, nil, "normal")
 	end},
 	normal = {btn = normalBtn, name = "ตู้ธรรมดา", call = function()
 		return Roll:InvokeServer(50, nil, nil, nil, "normal")
@@ -185,10 +191,10 @@ local function startBanner(key)
 			local ok, err = pcall(banners[key].call)
 			if ok then
 				count += 1
-				status.Text = "ส่งคำสั่งสุ่มแล้ว " .. count .. " ครั้ง"
+				status.Text = "● ส่งคำสั่งสุ่มแล้ว " .. count .. " ครั้ง"
 				task.wait(DELAY)
 			else
-				status.Text = "Error (ดู F9)"
+				status.Text = "● Error (ดู F9)"
 				warn(err)
 				task.wait(1)
 			end
@@ -202,38 +208,18 @@ normalBtn.Activated:Connect(function()
 	startBanner(state.banner == "normal" and "" or "normal")
 end)
 
+-- Boss Rush / Krampus
 local rushUntil = 0
 local lastContinue, lastRaid, lastStart = 0, -math.huge, -math.huge
 
---================ WEBHOOK ================
-local req = request or http_request or (syn and syn.request)
-local function notify(text)
-	if not req or not WEBHOOK:find("^https://") then return end
-	task.spawn(function()
-		pcall(req, {
-			Url = WEBHOOK, Method = "POST",
-			Headers = {["Content-Type"] = "application/json"},
-			Body = Http:JSONEncode({content = text:sub(1, 1900)})
-		})
-	end)
-end
-
 local function send(remote, ...)
 	local ok, res = pcall(remote.InvokeServer, remote, ...)
-	local success = false
 	if ok and type(res) == "table" then
 		print("[Auto]", remote.Name, ..., res.ok, res.msg)
-		success = res.ok == true
-	else
-		print("[Auto]", remote.Name, ..., ok, res)
+		return res.ok == true
 	end
-	local action = ...
-	if remote == Rush and action == "start" and success then
-		notify("⚔️ เข้า Boss Rush แล้ว")
-	elseif remote == Rush and action == "quit" then
-		notify("🏁 ออกจาก Boss Rush แล้ว")
-	end
-	return success
+	print("[Auto]", remote.Name, ..., ok, res)
+	return false
 end
 
 local function shown(o)
@@ -272,7 +258,9 @@ end
 
 rushBtn.Activated:Connect(function()
 	state.rush = not state.rush
-	if not state.rush then state.nextRush = 0 end
+	if not state.rush then
+		state.nextRush = 0
+	end
 	paintModes()
 	save()
 end)
@@ -286,6 +274,7 @@ end)
 
 task.spawn(function()
 	while gui.Parent do
+		-- หมดเวลา หรือปิดปุ่มระหว่างอยู่ใน Boss Rush
 		if rushUntil > 0 and (os.clock() >= rushUntil or not state.rush) then
 			leaveRush()
 		end
@@ -331,8 +320,39 @@ task.spawn(function()
 	end
 end)
 
---================ RARE PULLS ================
-local RARE = {mythic = true, secret = true}
+paintModes()
+startBanner(state.banner)
+
+-- Discord Webhook
+local WEBHOOK = "ใส่ลิงก์ webhook ตรงนี้"
+local RARE = {mythic = true, secret = true} -- เพิ่มระดับอื่นได้ (ตัวพิมพ์เล็ก)
+
+local req = request or http_request or (syn and syn.request)
+local function notify(text)
+	if not req or not WEBHOOK:find("^https://") then return end
+	task.spawn(function()
+		pcall(req, {
+			Url = WEBHOOK, Method = "POST",
+			Headers = {["Content-Type"] = "application/json"},
+			Body = Http:JSONEncode({content = text:sub(1, 1900)})
+		})
+	end)
+end
+
+-- แจ้งเข้า/ออก Boss Rush
+local oldSend = send
+send = function(remote, ...)
+	local ok = oldSend(remote, ...)
+	local action = ...
+	if remote == Rush and action == "start" and ok then
+		notify("⚔️ เข้า Boss Rush แล้ว")
+	elseif remote == Rush and action == "quit" then
+		notify("🏁 ออกจาก Boss Rush แล้ว")
+	end
+	return ok
+end
+
+-- แจ้งตัวหายากจากการสุ่ม
 local pulls, printed = {}, false
 
 local function scan(t, depth)
@@ -371,6 +391,4 @@ task.spawn(function()
 	end
 end)
 
-paintModes()
-startBanner(state.banner)
-notify("✅ Viozxy Hub เริ่มทำงาน")
+notify("✅ Dentiny APL เริ่มทำงาน")
