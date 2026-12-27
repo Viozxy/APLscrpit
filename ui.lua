@@ -1,12 +1,10 @@
 --[[
-    REDMAGIC // ARCEUS X v1.1
-    APL-style mobile UI template | single design
-    UI only: no game remotes, automation, or exploit actions.
+    DENTINY // APL HUB  (RedMagic style)
+    UI only: returns the controls to main.lua
 ]]
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 if not player then return end
@@ -16,10 +14,16 @@ if typeof(gethui) == "function" then
     local ok, result = pcall(gethui)
     if ok and result then guiParent = result end
 end
-guiParent = guiParent or player:WaitForChild("PlayerGui")
+local pg = player:WaitForChild("PlayerGui")
+guiParent = guiParent or pg
 
-local old = guiParent:FindFirstChild("RM_APL_V11")
-if old then old:Destroy() end
+-- ลบ UI เก่าทุกเวอร์ชัน
+for _, parent in ipairs({guiParent, pg}) do
+    for _, name in ipairs({"RM_APL_V11", "DentinySummon"}) do
+        local old = parent:FindFirstChild(name)
+        if old then old:Destroy() end
+    end
+end
 
 local C = {
     bg = Color3.fromRGB(10, 11, 15),
@@ -27,14 +31,9 @@ local C = {
     panel2 = Color3.fromRGB(25, 27, 35),
     panel3 = Color3.fromRGB(34, 36, 45),
     red = Color3.fromRGB(239, 42, 62),
-    red2 = Color3.fromRGB(255, 83, 98),
     white = Color3.fromRGB(245, 246, 250),
     muted = Color3.fromRGB(139, 143, 155),
-    green = Color3.fromRGB(80, 210, 145)
 }
--- Numeric RGB values are assigned explicitly for compatibility.
-C.red = Color3.fromRGB(239, 42, 62)
-C.red2 = Color3.fromRGB(255, 83, 98)
 
 local function create(className, props, parent)
     local obj = Instance.new(className)
@@ -55,14 +54,11 @@ local function stroke(parent, color, thickness, transparency)
     }, parent)
 end
 
-local function tween(obj, props, duration)
-    TweenService:Create(obj, TweenInfo.new(duration or 0.18, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props):Play()
-end
-
 local gui = create("ScreenGui", {
     Name = "RM_APL_V11",
     ResetOnSpawn = false,
     IgnoreGuiInset = true,
+    DisplayOrder = 999,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 }, guiParent)
 
@@ -79,7 +75,6 @@ local main = create("Frame", {
 corner(main, 16)
 stroke(main, C.red, 1.4, 0.25)
 
--- Accent strip
 create("Frame", {
     Size = UDim2.new(1, 0, 0, 3),
     BackgroundColor3 = C.red,
@@ -103,7 +98,7 @@ corner(brandMark, 11)
 create("TextLabel", {
     Size = UDim2.fromScale(1, 1),
     BackgroundTransparency = 1,
-    Text = "R",
+    Text = "D",
     TextColor3 = C.white,
     Font = Enum.Font.GothamBlack,
     TextSize = 24
@@ -113,7 +108,7 @@ create("TextLabel", {
     Position = UDim2.fromOffset(64, 10),
     Size = UDim2.new(1, -160, 0, 24),
     BackgroundTransparency = 1,
-    Text = "REDMAGIC  /  APL HUB",
+    Text = "DENTINY  /  APL HUB",
     TextColor3 = C.white,
     Font = Enum.Font.GothamBold,
     TextSize = 16,
@@ -124,7 +119,7 @@ create("TextLabel", {
     Position = UDim2.fromOffset(65, 34),
     Size = UDim2.new(1, -170, 0, 17),
     BackgroundTransparency = 1,
-    Text = "ARCEUS X EDITION  •  v1.1",
+    Text = "ANIME PIXEL LEGENDS  •  ARCEUS X",
     TextColor3 = C.muted,
     Font = Enum.Font.GothamMedium,
     TextSize = 9,
@@ -220,94 +215,60 @@ local function card(parent, pos, size)
     return f
 end
 
-local function actionButton(parent, label, pos, size, callback, primary)
+-- ปุ่มเปิด/ปิด (main.lua เปลี่ยนสีและข้อความผ่าน paint)
+local function toggle(parent, label, y)
     local b = create("TextButton", {
-        Position = pos,
-        Size = size,
-        BackgroundColor3 = primary and C.red or C.panel3,
+        Position = UDim2.fromOffset(14, y),
+        Size = UDim2.new(1, -28, 0, 40),
+        BackgroundColor3 = C.panel3,
         BorderSizePixel = 0,
         Text = label,
         TextColor3 = C.white,
         Font = Enum.Font.GothamBold,
-        TextSize = 11,
+        TextSize = 12,
         AutoButtonColor = false
     }, parent)
-    corner(b, 9)
-    b.MouseEnter:Connect(function()
-        tween(b, {BackgroundColor3 = primary and C.red2 or Color3.fromRGB(48, 51, 62)}, 0.12)
-    end)
-    b.MouseLeave:Connect(function()
-        tween(b, {BackgroundColor3 = primary and C.red or C.panel3}, 0.12)
-    end)
-    b.MouseButton1Click:Connect(callback or function() end)
+    corner(b, 10)
+    stroke(b, C.red, 1, 0.75)
     return b
 end
 
-local home = newPage("Dashboard")
-text(home, "DASHBOARD", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
-text(home, "Welcome back. Your interface is ready.", UDim2.fromOffset(16, 39), UDim2.new(1, -32, 0, 18), C.muted, nil, 10)
+local function paint(btn, name, on)
+    btn.Text = name .. (on and " : ON" or " : OFF")
+    btn.BackgroundColor3 = on and C.red or C.panel3
+end
 
-local statusCard = card(home, UDim2.fromOffset(14, 72), UDim2.new(1, -28, 0, 66))
-text(statusCard, "HUB STATUS", UDim2.fromOffset(13, 9), UDim2.new(1, -26, 0, 16), C.muted, Enum.Font.GothamBold, 9)
-local statusDot = create("Frame", {
-    Position = UDim2.fromOffset(14, 34),
-    Size = UDim2.fromOffset(8, 8),
-    BackgroundColor3 = C.green,
-    BorderSizePixel = 0
-}, statusCard)
-corner(statusDot, 8)
-text(statusCard, "Interface loaded", UDim2.fromOffset(29, 28), UDim2.new(1, -40, 0, 20), C.white, Enum.Font.GothamSemibold, 12)
+-- หน้า Summon
+local summon = newPage("Summon")
+text(summon, "SUMMON", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
+text(summon, "สุ่มตู้ครั้งละ 50 แบบรัว", UDim2.fromOffset(16, 39), UDim2.new(1, -32, 0, 18), C.muted, nil, 10)
+local eventBtn = toggle(summon, "ตู้อีเว้นท์ : OFF", 68)
+local normalBtn = toggle(summon, "ตู้ธรรมดา : OFF", 116)
+local statusCard = card(summon, UDim2.fromOffset(14, 168), UDim2.new(1, -28, 0, 44))
+local status = text(statusCard, "● พร้อมใช้งาน", UDim2.fromOffset(13, 0), UDim2.new(1, -26, 1, 0), C.muted, Enum.Font.GothamSemibold, 11)
 
-local infoCard = card(home, UDim2.fromOffset(14, 149), UDim2.new(1, -28, 0, 62))
-text(infoCard, "DESIGN", UDim2.fromOffset(13, 8), UDim2.new(1, -26, 0, 15), C.muted, Enum.Font.GothamBold, 9)
-text(infoCard, "Red / Black  •  Mobile layout  •  Touch drag", UDim2.fromOffset(13, 27), UDim2.new(1, -26, 0, 20), C.white, nil, 10)
+-- หน้า Farm
+local farm = newPage("Farm")
+text(farm, "BOSS RUSH / KRAMPUS", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
+text(farm, "ลง Boss Rush ทุกชั่วโมง ระหว่างรอไปตี Krampus", UDim2.fromOffset(16, 39), UDim2.new(1, -32, 0, 18), C.muted, nil, 10)
+local rushBtn = toggle(farm, "Boss Rush : OFF", 68)
+local raidBtn = toggle(farm, "Krampus : OFF", 116)
+local tipCard = card(farm, UDim2.fromOffset(14, 168), UDim2.new(1, -28, 0, 44))
+local tip = text(tipCard, "เปิดทั้งสองปุ่ม สคริปต์จะสลับให้เอง", UDim2.fromOffset(13, 0), UDim2.new(1, -26, 1, 0), C.muted, nil, 10)
+tip.TextWrapped = true
 
-local eventPage = newPage("Event")
-text(eventPage, "EVENT SUMMON", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
-text(eventPage, "CURRENT BANNER", UDim2.fromOffset(16, 43), UDim2.new(1, -32, 0, 16), C.muted, Enum.Font.GothamBold, 9)
-
-local eventCard = card(eventPage, UDim2.fromOffset(14, 67), UDim2.new(1, -28, 0, 112))
-local eventIcon = create("Frame", {
-    Position = UDim2.fromOffset(13, 17),
-    Size = UDim2.fromOffset(54, 54),
-    BackgroundColor3 = C.red,
-    BorderSizePixel = 0
-}, eventCard)
-corner(eventIcon, 12)
-text(eventIcon, "✦", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), C.white, Enum.Font.GothamBlack, 25, Enum.TextXAlignment.Center)
-text(eventCard, "MASKS & REAPERS", UDim2.fromOffset(79, 15), UDim2.new(1, -92, 0, 22), C.white, Enum.Font.GothamBold, 12)
-text(eventCard, "masksandreapers", UDim2.fromOffset(79, 39), UDim2.new(1, -92, 0, 17), C.muted, nil, 10)
-local activeTag = create("Frame", {
-    Position = UDim2.fromOffset(79, 66),
-    Size = UDim2.fromOffset(58, 21),
-    BackgroundColor3 = Color3.fromRGB(34, 76, 60),
-    BorderSizePixel = 0
-}, eventCard)
-corner(activeTag, 7)
-text(activeTag, "EVENT", UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), C.green, Enum.Font.GothamBold, 9, Enum.TextXAlignment.Center)
-
-local settingsCard = card(eventPage, UDim2.fromOffset(14, 190), UDim2.new(1, -28, 0, 54))
-text(settingsCard, "ROLL SETTINGS", UDim2.fromOffset(13, 6), UDim2.new(1, -26, 0, 15), C.muted, Enum.Font.GothamBold, 9)
-text(settingsCard, "Count  50", UDim2.fromOffset(13, 25), UDim2.new(0.48, 0, 0, 19), C.white, Enum.Font.GothamSemibold, 11)
-text(settingsCard, "Mode  normal", UDim2.new(0.52, 0, 0, 25), UDim2.new(0.45, -8, 0, 19), C.white, Enum.Font.GothamSemibold, 11)
-
-local settingsPage = newPage("Settings")
-text(settingsPage, "SETTINGS", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
-local themeCard = card(settingsPage, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 62))
-text(themeCard, "VISUAL THEME", UDim2.fromOffset(13, 8), UDim2.new(1, -26, 0, 16), C.white, Enum.Font.GothamBold, 11)
-text(themeCard, "RedMagic dark interface", UDim2.fromOffset(13, 30), UDim2.new(1, -26, 0, 16), C.muted, nil, 10)
-
+-- หน้า About
 local about = newPage("About")
-text(about, "ABOUT THIS UI", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
-local aboutCard = card(about, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 105))
-text(aboutCard, "REDMAGIC  /  ARCEUS X v1.1", UDim2.fromOffset(13, 13), UDim2.new(1, -26, 0, 20), C.white, Enum.Font.GothamBold, 11)
-text(aboutCard, "Free mobile UI template.", UDim2.fromOffset(13, 42), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
-text(aboutCard, "Visual interface only.", UDim2.fromOffset(13, 64), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
+text(about, "ABOUT", UDim2.fromOffset(16, 13), UDim2.new(1, -32, 0, 23), C.red, Enum.Font.GothamBold, 14)
+local aboutCard = card(about, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 90))
+text(aboutCard, "DENTINY  /  APL HUB", UDim2.fromOffset(13, 13), UDim2.new(1, -26, 0, 20), C.white, Enum.Font.GothamBold, 11)
+text(aboutCard, "ปุ่ม × = ซ่อนหน้าต่าง (สคริปต์ยังทำงาน)", UDim2.fromOffset(13, 40), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
+text(aboutCard, "ปุ่ม – = ย่อหน้าต่าง", UDim2.fromOffset(13, 62), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
 
+-- เมนูข้าง
 local tabs = {
-    {name = "Dashboard", icon = "⌂"},
-    {name = "Event", icon = "✦"},
-    {name = "Settings", icon = "⚙"},
+    {name = "Summon", icon = "✦"},
+    {name = "Farm", icon = "▶"},
     {name = "About", icon = "ⓘ"}
 }
 
@@ -349,9 +310,9 @@ for i, tab in ipairs(tabs) do
     tabButtons[tab.name] = b
 end
 
-showPage("Dashboard")
+showPage("Summon")
 
--- Drag window using touch or mouse.
+-- ลากหน้าต่าง
 local dragging, dragStart, startPos, dragInput = false, nil, nil, nil
 header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -375,6 +336,7 @@ UIS.InputChanged:Connect(function(input)
     end
 end)
 
+-- ย่อ / ซ่อน
 local minimized = false
 minBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
@@ -388,7 +350,7 @@ local reopen = create("TextButton", {
     Size = UDim2.fromOffset(126, 38),
     Position = UDim2.new(0, 16, 0.55, 0),
     BackgroundColor3 = C.red,
-    Text = "REDMAGIC  /  OPEN",
+    Text = "DENTINY  /  OPEN",
     TextColor3 = C.white,
     Font = Enum.Font.GothamBold,
     TextSize = 10,
@@ -411,7 +373,7 @@ reopen.MouseButton1Click:Connect(function()
     reopen.Visible = false
 end)
 
--- Scale the panel to fit narrow phone screens.
+-- ปรับขนาดให้พอดีจอมือถือ
 local function fit()
     local camera = workspace.CurrentCamera
     if not camera then return end
@@ -425,4 +387,12 @@ if workspace.CurrentCamera then
     workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 end
 
-print("[REDMAGIC] Arceus X v1.1 UI loaded")
+return {
+    gui = gui,
+    status = status,
+    paint = paint,
+    eventBtn = eventBtn,
+    normalBtn = normalBtn,
+    rushBtn = rushBtn,
+    raidBtn = raidBtn,
+}
