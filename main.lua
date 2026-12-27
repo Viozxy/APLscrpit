@@ -218,7 +218,7 @@ end
 
 local banners = {
 	event = {btn = eventBtn, name = "ตู้อีเว้นท์", call = function()
-		return Roll:InvokeServer(50, "queenshounds", nil, nil, "normal")
+		return Roll:InvokeServer(50, "masksandreapers", nil, nil, "normal")
 	end},
 	normal = {btn = normalBtn, name = "ตู้ธรรมดา", call = function()
 		return Roll:InvokeServer(50, nil, nil, nil, "normal")
