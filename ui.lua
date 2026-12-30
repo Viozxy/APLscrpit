@@ -13,9 +13,7 @@ local pg = player:WaitForChild("PlayerGui")
 local guiParent
 if typeof(gethui) == "function" then
     local ok, result = pcall(gethui)
-    if ok and result then
-        guiParent = result
-    end
+    if ok and result then guiParent = result end
 end
 guiParent = guiParent or pg
 
@@ -50,9 +48,7 @@ if not logoOk then warn("[HyperCodeX] Logo:", logoErr) end
 
 local function create(className, props, parent)
     local obj = Instance.new(className)
-    for k, v in pairs(props or {}) do
-        obj[k] = v
-    end
+    for k, v in pairs(props or {}) do obj[k] = v end
     obj.Parent = parent
     return obj
 end
@@ -236,18 +232,19 @@ local statusCard = card(summon, UDim2.fromOffset(14, 168), UDim2.new(1, -28, 0, 
 local status = text(statusCard, "● พร้อมใช้งาน", UDim2.fromOffset(13, 0), UDim2.new(1, -26, 1, 0), C.muted, Enum.Font.GothamSemibold, 11)
 
 --// Farm Page
-local farm = newPage("Farm", "BOSS RUSH / KRAMPUS", "ลง Boss Rush ระหว่างรอไปตี Krampus")
+local farm = newPage("Farm", "BOSS RUSH / RAID", "Raid เปิดได้ทีละอัน")
 local rushBtn = toggle(farm, "Boss Rush : OFF", 68)
 local raidBtn = toggle(farm, "Krampus : OFF", 116)
-local tipCard = card(farm, UDim2.fromOffset(14, 168), UDim2.new(1, -28, 0, 44))
-local tip = text(tipCard, "เปิดทั้งสองปุ่ม สคริปต์จะสลับให้เอง", UDim2.fromOffset(13, 0), UDim2.new(1, -26, 1, 0), C.muted, nil, 10)
+local owlBtn = toggle(farm, "Raid Owl : OFF", 164)
+local tipCard = card(farm, UDim2.fromOffset(14, 212), UDim2.new(1, -28, 0, 34))
+local tip = text(tipCard, "Boss Rush สลับกับ Raid ให้เอง", UDim2.fromOffset(13, 0), UDim2.new(1, -26, 1, 0), C.muted, nil, 10)
 tip.TextWrapped = true
 
 --// About Page
 local about = newPage("About", "ABOUT")
 local aboutCard = card(about, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 110))
 text(aboutCard, "HYPERCODEX HUB", UDim2.fromOffset(13, 13), UDim2.new(1, -26, 0, 20), C.white, Enum.Font.GothamBold, 12)
-text(aboutCard, "Version 2.0 | Neon Purple", UDim2.fromOffset(13, 38), UDim2.new(1, -26, 0, 18), C.accent, nil, 10)
+text(aboutCard, "Version 2.1 | Neon Purple", UDim2.fromOffset(13, 38), UDim2.new(1, -26, 0, 18), C.accent, nil, 10)
 text(aboutCard, "ปุ่ม × = ซ่อนหน้าต่าง", UDim2.fromOffset(13, 62), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
 text(aboutCard, "ปุ่ม – = ย่อหน้าต่าง", UDim2.fromOffset(13, 83), UDim2.new(1, -26, 0, 18), C.muted, nil, 10)
 
@@ -315,7 +312,7 @@ end)
 
 UIS.InputChanged:Connect(function(input)
     if dragging and input == dragInput then
-        local delta = input.Position - dragStart
+        local delta = (input.Position - dragStart) / scale.Scale
         main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
     end
 end)
@@ -345,6 +342,10 @@ local reopen = create("ImageButton", {
 }, gui)
 corner(reopen, 14)
 stroke(reopen, C.accent, 1.5, 0.2)
+
+if LOGO == "" then
+    text(reopen, "HX", UDim2.fromOffset(0, 0), UDim2.fromScale(1, 1), C.accent, Enum.Font.GothamBlack, 22, center)
+end
 
 closeBtn.MouseButton1Click:Connect(function()
     main.Visible = false
@@ -413,5 +414,6 @@ return {
     eventBtn = eventBtn,
     normalBtn = normalBtn,
     rushBtn = rushBtn,
-    raidBtn = raidBtn
+    raidBtn = raidBtn,
+    owlBtn = owlBtn
 }
