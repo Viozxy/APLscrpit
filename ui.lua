@@ -350,8 +350,43 @@ closeBtn.MouseButton1Click:Connect(function()
     main.Visible = false
 end)
 
-reopen.MouseButton1Click:Connect(function()
-    main.Visible = not main.Visible
+local btnInput, btnStart, btnPos
+local moved = false
+
+reopen.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        btnInput = input
+        btnStart = input.Position
+        btnPos = reopen.Position
+        moved = false
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if not btnInput then return end
+    if input == btnInput or input.UserInputType == Enum.UserInputType.MouseMovement then
+        local d = input.Position - btnStart
+        if d.Magnitude > 8 then moved = true end
+        if moved then
+            reopen.Position = UDim2.new(
+                btnPos.X.Scale, btnPos.X.Offset + d.X / scale.Scale,
+                btnPos.Y.Scale, btnPos.Y.Offset + d.Y / scale.Scale
+            )
+        end
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input == btnInput or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        btnInput = nil
+    end
+end)
+
+reopen.Activated:Connect(function()
+    if not moved then
+        main.Visible = not main.Visible
+    end
 end)
 
 --// Mobile Screen Fit
